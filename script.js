@@ -39,11 +39,19 @@ async function loadDogPhotos() {
     try {
         const response = await fetch('./assets/images.json');
         const imageList = await response.json();
-        dogPhotos = imageList.map(filename => `./assets/${filename}`);
+
+        // Filter out HEIC files as browsers don't support them natively
+        // You can convert HEIC to JPG/PNG for web compatibility
+        const supportedImages = imageList.filter(filename => {
+            const ext = filename.toLowerCase().split('.').pop();
+            return ['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(ext);
+        });
+
+        dogPhotos = supportedImages.map(filename => `./assets/${filename}`);
 
         if (dogPhotos.length === 0) {
             document.getElementById('fortuneText').textContent =
-                'Please add your dog photos to the assets folder and update images.json!';
+                'Please add supported image formats (JPG, PNG, GIF, WebP) to the assets folder! HEIC files need to be converted first.';
         }
     } catch (error) {
         document.getElementById('fortuneText').textContent =
